@@ -1,0 +1,54 @@
+{
+  "properties": [
+    {
+      "name": "cloudinary.cloud-name",
+      "type": "java.lang.String",
+      "description": "Cloudinary cloud name."
+    },
+    {
+      "name": "cloudinary.api-key",
+      "type": "java.lang.String",
+      "description": "Cloudinary API key."
+    },
+    {
+      "name": "cloudinary.api-secret",
+      "type": "java.lang.String",
+      "description": "Cloudinary API secret."
+    },
+    {
+      "name": "brevo.api-key",
+      "type": "java.lang.String",
+      "description": "Brevo API key."
+    },
+    {
+      "name": "brevo.sender-email",
+      "type": "java.lang.String",
+      "description": "Verified Brevo sender email."
+    },
+    {
+      "name": "brevo.sender-name",
+      "type": "java.lang.String",
+      "description": "Brevo sender display name."
+    },
+    {
+      "name": "firebase.project-id",
+      "type": "java.lang.String",
+      "description": "Firebase project ID."
+    },
+    {
+      "name": "dormfix.bootstrap-admin.name",
+      "type": "java.lang.String",
+      "description": "Name for the one-time initial administrator account."
+    },
+    {
+      "name": "dormfix.bootstrap-admin.email",
+      "type": "java.lang.String",
+      "description": "Email for the one-time initial administrator account."
+    },
+    {
+      "name": "dormfix.bootstrap-admin.password",
+      "type": "java.lang.String",
+      "description": "Password for the one-time initial administrator account; at least 12 characters."
+    }
+  ]
+}
