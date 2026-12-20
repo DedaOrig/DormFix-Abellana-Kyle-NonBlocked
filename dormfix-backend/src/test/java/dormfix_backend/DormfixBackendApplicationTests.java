@@ -206,45 +206,6 @@ class DormfixBackendApplicationTests {
 	            transaction.maintenanceStaffId().equals(staff.getId()));
 	}
 
-	@Test
-	void tenantCanDeleteOnlyOwnCompletedRequests() {
-	    UserAccount tenant = testUser("delete-request-tenant-test", "TENANT");
-	    UserAccount otherTenant = testUser("delete-request-other-tenant-test", "TENANT");
-	    store.saveUser(tenant);
-	    store.saveUser(otherTenant);
-
-	    MaintenanceRequest completedRequest = requestForTenant(
-	            "tenant-completed-request-test", tenant.getId(), MaintenanceStatus.COMPLETED
-	    );
-	    MaintenanceRequest pendingRequest = requestForTenant(
-	            "tenant-pending-request-test", tenant.getId(), MaintenanceStatus.PENDING
-	    );
-	    MaintenanceRequest otherTenantRequest = requestForTenant(
-	            "other-tenant-completed-request-test", otherTenant.getId(), MaintenanceStatus.COMPLETED
-	    );
-	    store.saveRequest(completedRequest);
-	    store.saveRequest(pendingRequest);
-	    store.saveRequest(otherTenantRequest);
-
-	    MaintenanceRequestController controller = new MaintenanceRequestController(
-	            store, cloudinaryService, emailService, sessionService
-	    );
-	    String tenantToken = sessionService.createSession(tenant);
-
-	    assert controller.deleteRequest(
-	            completedRequest.getId(), "Bearer " + tenantToken
-	    ).getStatusCode().value() == 204;
-	    assert store.findRequest(completedRequest.getId()) == null;
-	    assertThrows(IllegalArgumentException.class, () -> controller.deleteRequest(
-	            pendingRequest.getId(), "Bearer " + tenantToken
-	    ));
-	    assertThrows(IllegalArgumentException.class, () -> controller.deleteRequest(
-	            otherTenantRequest.getId(), "Bearer " + tenantToken
-	    ));
-	    assert store.findRequest(pendingRequest.getId()) != null;
-	    assert store.findRequest(otherTenantRequest.getId()) != null;
-	}
-
 	private UserAccount testUser(String id, String role) {
 	    UserAccount user = new UserAccount();
 	    user.setId(id);
@@ -255,12 +216,4 @@ class DormfixBackendApplicationTests {
 	    return user;
 	}
 
-	private MaintenanceRequest requestForTenant(String id, String tenantId, MaintenanceStatus status) {
-	    MaintenanceRequest request = new MaintenanceRequest();
-	    request.setId(id);
-	    request.setTenantId(tenantId);
-	    request.setStatus(status);
-	    request.setCreatedAt(Instant.now());
-	    return request;
-	}
 }

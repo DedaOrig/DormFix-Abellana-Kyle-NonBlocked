@@ -232,21 +232,6 @@ function App() {
     }
   }
 
-  async function deleteMaintenanceRequest(request) {
-    const confirmed = window.confirm(
-      `Delete the completed request for ${request.location}? Its details and status history will be permanently removed.`
-    )
-    if (!confirmed) return
-
-    try {
-      await api(`/requests/${encodeURIComponent(request.id)}`, { method: 'DELETE' })
-      setMessage('Completed request deleted.')
-      await loadData()
-    } catch (error) {
-      setMessage(error.message)
-    }
-  }
-
   async function updateStatus(requestId, status) {
     try {
       await api(`/requests/${requestId}/status`, {
@@ -306,6 +291,9 @@ function App() {
     })
     .sort((a, b) => new Date(b.changedAt).getTime() - new Date(a.changedAt).getTime())
     .slice(0, 10)
+  const recentTenantRequests = [...requests]
+    .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
+    .slice(0, 3)
   const requestCategories = [...new Set(requests.map((request) => request.category).filter(Boolean))].sort()
   const normalizedSearch = requestSearch.trim().toLowerCase()
   const visibleRequests = requests.filter((request) => {
@@ -448,9 +436,77 @@ function App() {
                 )}
               </section>
             </>
+          ) : session.role === 'TENANT' ? (
+            <>
+              <section className="tenant-welcome">
+                <div>
+                  <p>Your home, well cared for</p>
+                  <h2>Hello, {session.name}!</h2>
+                  <span>Report a dorm issue and follow its progress from one place.</span>
+                </div>
+                <div className="tenant-dashboard-actions">
+                  <button className="primary" onClick={() => setActivePage('report-issue')}>
+                    Report an issue
+                  </button>
+                  <button className="secondary-button" onClick={() => setActivePage('requests')}>
+                    View my requests
+                  </button>
+                </div>
+              </section>
+              <section className="stats tenant-stats">
+                <StatCard label="My Requests" value={requests.length} />
+                <StatCard label="Pending" value={requests.filter((item) => item.status === 'PENDING').length} />
+                <StatCard label="In Progress" value={requests.filter((item) => item.status === 'IN_PROGRESS').length} />
+                <StatCard label="Completed" value={requests.filter((item) => item.status === 'COMPLETED').length} />
+              </section>
+              <section className="tenant-recent-panel">
+                <div className="section-heading">
+                  <div>
+                    <h2>Recent requests</h2>
+                    <p>Keep track of your latest maintenance reports.</p>
+                  </div>
+                  {requests.length > 0 && (
+                    <button className="secondary-button" onClick={() => setActivePage('requests')}>
+                      See all
+                    </button>
+                  )}
+                </div>
+                {recentTenantRequests.length === 0 ? (
+                  <div className="tenant-empty-state">
+                    <strong>No requests yet</strong>
+                    <span>When something needs attention, report it and we’ll show its progress here.</span>
+                    <button className="primary" onClick={() => setActivePage('report-issue')}>
+                      Create your first request
+                    </button>
+                  </div>
+                ) : (
+                  <div className="tenant-recent-list">
+                    {recentTenantRequests.map((request) => (
+                      <article className="tenant-recent-item" key={request.id}>
+                        <div>
+                          <span className="category">{request.category}</span>
+                          <strong>{request.location}</strong>
+                          <span>{request.description}</span>
+                        </div>
+                        <div className="tenant-recent-meta">
+                          <span className={`status ${request.status.toLowerCase().replace('_', '-')}`}>
+                            {STATUS_LABELS[request.status] || request.status}
+                          </span>
+                          {(request.updatedAt || request.createdAt) && (
+                            <time dateTime={request.updatedAt || request.createdAt}>
+                              {new Date(request.updatedAt || request.createdAt).toLocaleDateString()}
+                            </time>
+                          )}
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </section>
+            </>
           ) : (
             <section className="stats">
-              <StatCard label="My Requests" value={requests.length} />
+              <StatCard label="Assigned Requests" value={requests.length} />
               <StatCard label="Pending" value={requests.filter((item) => item.status === 'PENDING').length} />
               <StatCard label="In Progress" value={requests.filter((item) => item.status === 'IN_PROGRESS').length} />
               <StatCard label="Completed" value={requests.filter((item) => item.status === 'COMPLETED').length} />
@@ -683,14 +739,6 @@ function App() {
                       </ol>
                     )}
                   </details>
-                  {session.role === 'TENANT' && request.status === 'COMPLETED' && (
-                    <div className="tenant-request-actions">
-                      <button className="danger-button" type="button"
-                        onClick={() => deleteMaintenanceRequest(request)}>
-                        Delete completed request
-                      </button>
-                    </div>
-                  )}
                   {session.role === 'ADMIN' && (
                     <div className="admin-actions request-admin-actions">
                       <select value={request.assignedTo || ''}

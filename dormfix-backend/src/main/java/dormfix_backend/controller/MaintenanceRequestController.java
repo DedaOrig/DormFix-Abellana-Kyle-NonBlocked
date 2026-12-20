@@ -154,23 +154,6 @@ public class MaintenanceRequestController {
         return maintenanceRequest;
     }
 
-    @DeleteMapping("/requests/{id}")
-    public ResponseEntity<Void> deleteRequest(
-            @PathVariable String id,
-            @RequestHeader(value = "Authorization", required = false) String authorization
-    ) {
-        SessionService.Session session = requireRole(authorization, "TENANT");
-        MaintenanceRequest maintenanceRequest = findRequest(id);
-        if (!session.user().getId().equals(maintenanceRequest.getTenantId())) {
-            throw new IllegalArgumentException("You may only delete your own requests");
-        }
-        if (maintenanceRequest.getStatus() != MaintenanceStatus.COMPLETED) {
-            throw new IllegalArgumentException("Only completed requests can be deleted");
-        }
-        store.deleteRequest(id);
-        return ResponseEntity.noContent().build();
-    }
-
     @GetMapping("/tenants/{tenantId}/requests")
     public List<MaintenanceRequest> getTenantRequests(
             @PathVariable String tenantId,

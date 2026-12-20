@@ -95,22 +95,6 @@ public class InMemoryStore {
         }
     }
 
-    public void deleteRequest(String id) {
-        if (firestore == null) {
-            requests.remove(id);
-            return;
-        }
-        try {
-            firestore.collection("maintenanceRequests").document(id).delete().get();
-            requests.remove(id);
-        } catch (InterruptedException ex) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException("Could not delete maintenance request", ex);
-        } catch (ExecutionException ex) {
-            throw new IllegalStateException("Could not delete maintenance request", ex);
-        }
-    }
-
     public List<MaintenanceRequest> findAllRequests() {
         if (firestore == null) {
             return requests.values().stream()
